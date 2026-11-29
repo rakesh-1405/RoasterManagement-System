@@ -1,0 +1,16 @@
+import express from "express";
+import cors from "cors";
+import helmet from "helmet";
+import morgan from "morgan";
+import rateLimit from "express-rate-limit";
+import api from "./routes/api.js";
+const app=express();
+app.use(helmet());
+app.use(cors({origin:process.env.CLIENT_URL||"http://localhost:5173"}));
+app.use(express.json({limit:"1mb"}));
+app.use(morgan("dev"));
+app.use("/api",rateLimit({windowMs:15*60*1000,max:500}));
+app.get("/api/health",(req,res)=>res.json({status:"ok",service:"Smart Roster API"}));
+app.use("/api",api);
+app.use((err,req,res,next)=>{console.error(err);res.status(500).json({message:"Internal server error"});});
+export default app;
